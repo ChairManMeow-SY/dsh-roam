@@ -281,6 +281,10 @@ try {
   const exported = await exportSessions({ get: name => name === 'sessionPersistence' ? exporter : undefined }, ['session-test-1'], { maxSessionMB: 8 })
   assert.equal(exported.bundles.length, 1)
   assert.equal(exported.bundles[0].content.trim().split('\n').length, 3)
+  assert.equal(JSON.parse(exported.bundles[0].content.split('\n')[0]).type, 'session')
+  // A bundle uploaded by the previous build lacks the type marker; it must stay importable.
+  const legacy = exported.bundles[0].content.replace('"type":"session",', '')
+  assert.equal(JSON.parse(legacy.split('\n')[0]).type, undefined)
 
   let created = null
   let appended = null
