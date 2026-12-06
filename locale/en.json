@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Workspace roaming",
+    "description": "Sync workspaces, session history, plugin and environment inventories across terminals over WebDAV, and choose which workspaces to sync."
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "name": "@local/dsh-roam",
+  "version": "0.1.2",
+  "private": true,
+  "type": "module",
+  "description": "终端漫游：用 WebDAV 在多个终端之间同步工作区、会话历史、插件与环境清单，并手动选择要同步的工作区。",
+  "license": "MIT",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/schemastery": ">=3.19.0-0 <4"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ]
+    }
+  },
+  "author": "ChairManMeow-SY",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ChairManMeow-SY/dsh-roam.git"
+  },
+  "homepage": "https://github.com/ChairManMeow-SY/dsh-roam#readme",
+  "bugs": {
+    "url": "https://github.com/ChairManMeow-SY/dsh-roam/issues"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "webdav",
+    "workspace",
+    "sync",
+    "roaming",
+    "session"
+  ]
+}
