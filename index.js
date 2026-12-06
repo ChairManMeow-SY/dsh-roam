@@ -160,8 +160,8 @@ export const PARAMETERS = {
   properties: {
     action: {
       type: 'string',
-      enum: ['catalogue', 'fleet', 'publish', 'sync', 'probe'],
-      description: 'catalogue lists shared workspaces; fleet compares terminals; publish refreshes this terminal snapshot; sync runs selected workspaces; probe tests the WebDAV connection.',
+      enum: ['catalogue', 'fleet', 'publish', 'sync', 'probe', 'open'],
+      description: 'catalogue lists shared workspaces; fleet compares terminals; publish refreshes this terminal snapshot; sync runs selected workspaces; probe tests the WebDAV connection; open resumes one session id so the UI lists it.',
     },
     workspaces: {
       type: 'array',
@@ -176,6 +176,10 @@ export const PARAMETERS = {
     dryRun: {
       type: 'boolean',
       description: 'Force a preview even for action "sync".',
+    },
+    session: {
+      type: 'string',
+      description: 'Session id for action "open".',
     },
   },
   required: ['action'],
@@ -210,8 +214,11 @@ function validateArgs(args) {
   if (typeof source !== 'object' || Array.isArray(source)) {
     throw new Error('workspace_roam 需要一个对象参数')
   }
-  if (!['catalogue', 'fleet', 'publish', 'sync', 'probe'].includes(source.action)) {
-    throw new Error('workspace_roam action 必须是 catalogue、fleet、publish、sync 或 probe')
+  if (!['catalogue', 'fleet', 'publish', 'sync', 'probe', 'open'].includes(source.action)) {
+    throw new Error('workspace_roam action 必须是 catalogue、fleet、publish、sync、probe 或 open')
+  }
+  if (source.session !== undefined && (typeof source.session !== 'string' || source.session.trim() === '')) {
+    throw new Error('session 必须是会话 id')
   }
   if (source.workspaces !== undefined && !Array.isArray(source.workspaces)) {
     throw new Error('workspaces 必须是工作区 id 的数组')
@@ -357,6 +364,20 @@ export function apply(ctx, config) {
         if (args.action === 'probe') {
           if (client === null) throw new Error('尚未配置 WebDAV 地址。')
           base.text = await client.probe()
+          return base
+        }
+        if (args.action === 'open') {
+          const sessionId = String(args.session ?? '').trim()
+          if (sessionId === '') throw new Error('open 需要一个会话 id。')
+          const controller = ctx.get('sessionController')
+          if (controller === undefined || typeof controller.resolveAgent !== 'function') {
+            throw new Error('当前运行环境没有会话控制器，无法打开会话。')
+          }
+          const result = await controller.resolveAgent(sessionId)
+          if (result?.error !== undefined) {
+            throw new Error(`打开会话失败：${result.error.message ?? result.error.code ?? 'unknown'}`)
+          }
+          base.text = `会话已打开：${sessionId}`
           return base
         }
         if (client === null) throw new Error('尚未配置 WebDAV 地址。')
